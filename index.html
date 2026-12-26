@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>母音辨識系統架構圖與現階段關鍵瓶頸</title>
+  <link rel="stylesheet" href="./architecture.css">
+</head>
+<body>
+  <div class="arch-page">
+    <header class="arch-header">
+      <div class="header-top">
+        <div>
+          <span class="arch-kicker">VOWEL RECOGNITION SYSTEM · ARCHITECTURE &amp; CRITICAL PATH</span>
+          <h1>母音辨識系統運作架構與關鍵瓶頸</h1>
+        </div>
+        <div class="header-pills">
+          <span class="pill pill-ok">100% CC BY 4.0</span>
+          <span class="pill pill-info">Study 95 · 115 封存 · Web/iOS 共用</span>
+          <span class="pill pill-muted">2026-12-25</span>
+        </div>
+      </div>
+
+      <nav class="filter-sticky" id="filterBar" role="toolbar" aria-label="篩選節點狀態">
+        <button type="button" class="filter-btn active" data-filter="all">全部</button>
+        <button type="button" class="filter-btn" data-filter="critical">🔥 最關鍵</button>
+        <button type="button" class="filter-btn" data-filter="active">✅ 現役使用中</button>
+        <button type="button" class="filter-btn" data-filter="candidate">🔬 旁路／候選</button>
+        <button type="button" class="filter-btn" data-filter="ruled_out">🚫 已淘汰</button>
+        <span class="filter-count" id="filterCount"></span>
+      </nav>
+    </header>
+
+    <div class="workspace-layout">
+      <main class="flow-canvas" id="flowCanvas">
+        <!-- Critical Path Board -->
+        <section class="stage-card stage-critical">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot dot-crit">🔥</span>
+              <div>
+                <h2>現階段對母音辨識最關鍵的四件事</h2>
+                <p class="stage-sub">點擊任一卡片直接原地彈出詳情，不需上下捲動</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-2">
+            <button type="button" class="node-btn is-critical" data-node="crit_ext5" data-tags="critical">
+              <div class="node-top"><span class="badge badge-crit">P0 最大瓶頸</span><span class="node-stat">0/15 → 80–94%</span></div>
+              <div class="node-name">1. 持續長音「延伸五母音」歌唱樣本缺口</div>
+              <div class="node-mini">唯一卡住十母音 Top-1 的主因 → 用 /solo 兩日各 6 分鐘解鎖</div>
+              <span class="node-cue">點擊看細節 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-critical" data-node="crit_consonant" data-tags="critical active">
+              <div class="node-top"><span class="badge badge-ok">P1 子音防線（已升級）</span><span class="node-stat">純音FP 3.4% · Meem +21pp</span></div>
+              <div class="node-name">2. 帶子音（M-/M…m）與純母音二階保護</div>
+              <div class="node-mini">沙盒與 /solo 同步啟用二階保護：Moo 87.5%、純歌唱假陽性降至 3.4%、/solo Meem 升至 76.3%</div>
+              <span class="node-cue">點擊看細節 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-critical" data-node="crit_high_singer" data-tags="critical">
+              <div class="node-top"><span class="badge badge-warn">P2 物理上限</span><span class="node-stat">≥C5 ~54% · 最差 67%</span></div>
+              <div class="node-name">3. ≥C5 高音諧波極限與陌生歌手個體差異</div>
+              <div class="node-mini">不寫例外規則；靠整句軌跡＋最多 3 輪確認＋新歌手實測</div>
+              <span class="node-cue">點擊看細節 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-critical" data-node="crit_cleanroom" data-tags="critical active">
+              <div class="node-top"><span class="badge badge-ok">P3 商用底線</span><span class="node-stat">115/115 封存 · 0% NC</span></div>
+              <div class="node-name">4. 100% CC BY 4.0 清淨產權與防死記紀律</div>
+              <div class="node-mini">現役 6 份權重全 CC BY 4.0、0 硬編碼母音常數、0 未標音入訓、朋友雙軌錄音維持鎖定</div>
+              <span class="node-cue">點擊看細節 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">實測準確率總覽：每顆母音 × 各資料庫成績（完整分母・零美化）</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Accuracy & Per-Vowel Scoreboard -->
+        <section class="stage-card stage-metrics">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot dot-info">📊</span>
+              <div>
+                <h2>各資料庫與十母音實測準確率（Dataset &amp; Per-Vowel Accuracy）</h2>
+                <p class="stage-sub">點擊任一資料集卡片或母音條，原地彈出完整分母與誤差解剖</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="vowel-bars-grid">
+            <button type="button" class="metric-panel node-btn" data-node="acc_core5_vs" data-tags="active critical">
+              <div class="node-top">
+                <span class="badge badge-ok">VocalSet 16,128 音（20 人留一）</span>
+                <span class="node-stat">總分 80.51%</span>
+              </div>
+              <div class="node-name">五大基礎母音（歌唱逐音準確率）</div>
+              <div class="vbar-list">
+                <div class="vbar-row"><span>EE /i/</span><div class="vbar-track"><div class="vbar-fill fill-ok w-87"></div></div><b>87.3%</b></div>
+                <div class="vbar-row"><span>AY /eɪ/</span><div class="vbar-track"><div class="vbar-fill fill-ok w-87"></div></div><b>87.3%</b></div>
+                <div class="vbar-row"><span>OO /u/</span><div class="vbar-track"><div class="vbar-fill fill-ok w-85"></div></div><b>84.6%</b></div>
+                <div class="vbar-row"><span>Ah /ɑ/</span><div class="vbar-track"><div class="vbar-fill fill-info w-81"></div></div><b>81.3%</b></div>
+                <div class="vbar-row"><span>Oh /oʊ/</span><div class="vbar-track"><div class="vbar-fill fill-warn w-62"></div></div><b>62.3%</b></div>
+              </div>
+              <div class="node-mini">音高分層：&lt;C4 87.9% · C4–G4 81.8% · G4–C5 74.5% · ≥C5 56.7%</div>
+              <span class="node-cue">點看誤差分析 ›</span>
+            </button>
+
+            <button type="button" class="metric-panel node-btn" data-node="acc_ext5_compare" data-tags="critical candidate">
+              <div class="node-top">
+                <span class="badge badge-info">Studies 88–95：口說串流 v2 vs 歌唱收斂</span>
+                <span class="node-stat">串流塞擦 81.5% · 整句 94.0%</span>
+              </div>
+              <div class="node-name">五個延伸母音（口說串流 v2 已上線 / 歌唱自由度邊界已證）</div>
+              <div class="vbar-list">
+                <div class="vbar-row"><span>Cat /æ/</span><div class="vbar-track"><div class="vbar-fill fill-info w-77"></div></div><b>77.3%</b></div>
+                <div class="vbar-row"><span>Let /ɛ/</span><div class="vbar-track"><div class="vbar-fill fill-info w-70"></div></div><b>70.0%</b></div>
+                <div class="vbar-row"><span>Uh /ʌ/</span><div class="vbar-track"><div class="vbar-fill fill-warn w-65"></div></div><b>64.9%</b></div>
+                <div class="vbar-row"><span>Foot /ʊ/</span><div class="vbar-track"><div class="vbar-fill fill-warn w-64"></div></div><b>64.2%</b></div>
+                <div class="vbar-row"><span>Ih /ɪ/</span><div class="vbar-track"><div class="vbar-fill fill-crit w-50"></div></div><b>50.0%</b></div>
+              </div>
+              <div class="node-mini">上條為 LS40 獨立短音；Study 91 v2 串流雙池化達塞擦 81.5%、鼻流 77.3%、離線整句 94.0%；Study 93 證實零樣本口語已送入歌唱 Top-2 (53–87%)，最後 Top-1 須靠 /solo 補樣</div>
+              <span class="node-cue">點看完整對照 ›</span>
+            </button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="acc-table">
+              <thead>
+                <tr>
+                  <th>資料庫 / 基準</th>
+                  <th>授權</th>
+                  <th>完整分母</th>
+                  <th>實測準確率</th>
+                  <th>用途與誠實盲點</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="acc-row" data-node="acc_core5_vs">
+                  <td><strong>VocalSet 全唱法（20人LOSO）</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">16,128 音</td>
+                  <td class="mono"><strong>80.51%</strong></td>
+                  <td>Oh 僅 62.3%；≥C5 降至 56.7%</td>
+                </tr>
+                <tr class="acc-row" data-node="annotated_vs">
+                  <td><strong>Annotated-VocalSet 乾淨單音</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">3,504 音</td>
+                  <td class="mono"><strong>85.87%</strong> / 10類 <strong>85.99%</strong></td>
+                  <td>共軛 Voronoi 勝線性 +2.06pp；最差歌手 67.3%</td>
+                </tr>
+                <tr class="acc-row" data-node="seg_b1_a1">
+                  <td><strong>VocalSet LongTones 持續長音</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">399 檔</td>
+                  <td class="mono"><strong>88.72%</strong></td>
+                  <td>B1 切音抗漸強漸弱；單音檔原分 85.71%</td>
+                </tr>
+                <tr class="acc-row" data-node="ls40_clean">
+                  <td><strong>LibriSpeech 串流＋鼻流音口說十母音（Study 91 v2）</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">1,453 塞擦 / 1,658 鼻流 / 200 外部</td>
+                  <td class="mono"><strong>81.49%</strong> / <strong>77.32%</strong> / <strong>61.50%</strong></td>
+                  <td>已上線「母音鑑定器 v2」（L6+L24 雙池化，較 v1 升 +25.9~+33.3pp，ECE 1.02%）</td>
+                </tr>
+                <tr class="acc-row" data-node="acc_ext5_compare">
+                  <td><strong>VocalSet Row 英語真唱延伸三音</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">280 音 (20人)</td>
+                  <td class="mono"><strong>93.93%</strong> (原 0.71%)</td>
+                  <td>Let 97.5 / Ih 95.0 / Uh 75.0；缺 Cat/Foot 且為短歌詞</td>
+                </tr>
+                <tr class="acc-row" data-node="focus_singstyle">
+                  <td><strong>外部 Vocadito 跨設備歌唱集（Study 84）</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">40 軌 29 人 / 233 音</td>
+                  <td class="mono">F0 <strong>97.6%</strong> · 10類 <strong>61.4%</strong></td>
+                  <td>純音誤報 0.0%；la-la-la 二階 +14.8pp；全十母音含 Cat 55.2%</td>
+                </tr>
+                <tr class="acc-row" data-node="two_tier_cons">
+                  <td><strong>歌唱鼻音 Onset / Coda 基準</strong></td>
+                  <td><span class="badge badge-ok">CC BY 4.0</span></td>
+                  <td class="mono">200 / 200 音</td>
+                  <td class="mono"><strong>76.5%</strong> / <strong>78.5%</strong></td>
+                  <td>Moo 87.5%、Mee 77.5%、純音假陽性已由 14% 壓至 <strong>3.4%</strong></td>
+                </tr>
+                <tr class="acc-row" data-node="private_eval">
+                  <td><strong>Blind95 / Drills 29 / 手機 30 音</strong></td>
+                  <td><span class="badge badge-warn">唯讀 0%入訓</span></td>
+                  <td class="mono">95 / 29 / 30</td>
+                  <td class="mono"><strong>85.3%</strong> / <strong>96.6%</strong> / 核心 <strong>100%</strong></td>
+                  <td>手機核心 15/15、延伸 0/15（Voronoi 3/15）、MUM 假 OO 0/9</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">除了你的錄音之外：該用什麼資源、聚焦突破哪四件事？</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Beyond User Recording Focus Board -->
+        <section class="stage-card stage-focus">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot dot-ok">🧭</span>
+              <div>
+                <h2>除了你的錄音之外，我們應該用什麼資料與聚焦方向？</h2>
+                <p class="stage-sub">不依賴單一使用者、100% 商用安全、針對真正錯誤大宗的四大推進主軸</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-2">
+            <button type="button" class="node-btn is-focus" data-node="focus_singstyle" data-tags="critical candidate">
+              <div class="node-top"><span class="badge badge-info">Study 84 外部 CC BY 4.0</span><span class="node-stat">Vocadito 29 人已驗</span></div>
+              <div class="node-name">① 外部 Vocadito 跨設備基準已驗（排除 SingStyle111）</div>
+              <div class="node-mini">首次完成 29 人消費級麥克風外部稽核（F0 97.6%、純音誤報 0%、英語十母音 Ext-5 24.4%→59.3% 含 Cat 55%），並二度證實短歌詞無法取代持續長音</div>
+              <span class="node-cue">查看外部稽核與授權 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-focus" data-node="focus_oh_weakness" data-tags="critical active">
+              <div class="node-top"><span class="badge badge-warn">Study 77B 實證</span><span class="node-stat">Oh +5.04pp · 守門攔截</span></div>
+              <div class="node-name">② 五母音 Oh 雙側擠壓解剖（62.3%→67.3% vs 長音守門）</div>
+              <div class="node-mini">無污染去偏 Voronoi 使 16k Oh 大升 +5.04pp、Drills 29/29、iPhone 15/15，但 Blind95 少 2 題故保留原權重</div>
+              <span class="node-cue">查看配對實證 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-focus" data-node="focus_cons_fp" data-tags="critical active">
+              <div class="node-top"><span class="badge badge-ok">Study 77A+78 已上線</span><span class="node-stat">FP 3.4% · /solo Meem +21pp</span></div>
+              <div class="node-name">③ 子音假陽性壓至 3.4% ＋ /solo 二階鼻音救援上線</div>
+              <div class="node-mini">77A 砍掉 75.7% 純歌唱假陽性（9/9 守門）；78 將 /solo 對齊二階引擎使 Meem 55.3%→76.3%（+21.1pp）、Moo 守住 87.5%</div>
+              <span class="node-cue">查看上線數據 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-focus" data-node="focus_unseen_singers" data-tags="critical">
+              <div class="node-top"><span class="badge badge-warn">陌生人泛化驗收</span><span class="node-stat">3–5 位新歌手</span></div>
+              <div class="node-name">④ 3–5 位陌生志願歌手跨日盲測 ＋ 條件式授權解鎖</div>
+              <div class="node-mini">單人校準無法證明對新使用者有效；透過 8829 Tab 2–3 與一頁式授權書建立真實陌生人基準</div>
+              <span class="node-cue">查看怎麼做 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">系統資料與推論主流程</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Layer 1 -->
+        <section class="stage-card">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot">01</span>
+              <div>
+                <h2>聲音語料與預訓練骨幹（Data &amp; Backbone）</h2>
+                <p class="stage-sub">實線＝100% 可商用訓練 ｜ 虛線＝嚴格隔離驗收或永久封鎖</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-3">
+            <button type="button" class="node-btn" data-node="vocalset" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">CC BY 4.0</span><span class="node-stat">20 歌手</span></div>
+              <div class="node-name">VocalSet 1.0 ＋ Row 英語歌</div>
+              <div class="node-mini">16,492 歌唱音 ＋ 60 檔平行 Row 驗證</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="annotated_vs" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">CC BY 4.0</span><span class="node-stat">15,729 音</span></div>
+              <div class="node-name">Annotated-VocalSet 人工音界</div>
+              <div class="node-mini">乾淨母音核、F0 斜率與純音守衛基準</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="ls40_clean" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">CC BY 4.0</span><span class="node-stat">40 人 799 音</span></div>
+              <div class="node-name">LibriSpeech LS40-Clean 錨點</div>
+              <div class="node-mini">取代 H95；十母音前後鏈 100% 單調</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="wav2vec2_ipa" data-tags="active candidate">
+              <div class="node-top"><span class="badge badge-ok">Apache-2.0</span><span class="node-stat">L6 ＋ L24</span></div>
+              <div class="node-name">Wav2Vec2-IPA 單一凍結骨幹</div>
+              <div class="node-mini">L6 主辨母音；L24 去空白 CTC 抓子音</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-quarantine" data-node="private_eval" data-tags="critical">
+              <div class="node-top"><span class="badge badge-warn">隔離 0% 入訓</span><span class="node-stat">唯讀驗收</span></div>
+              <div class="node-name">Blind95 / iPhone / 朋友雙軌</div>
+              <div class="node-mini">先封存再對照；朋友 Skype 檔鎖定</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-excluded" data-node="excluded_nc" data-tags="ruled_out">
+              <div class="node-top"><span class="badge badge-ban">永久禁用</span><span class="node-stat">0% 商用</span></div>
+              <div class="node-name">CC BY-NC 與商業教學品牌</div>
+              <div class="node-mini">封鎖 CVT / GTSinger / H95 / 商標</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">音訊波形 x 進入無目標盲測管線（Layer 1–2 不讀題目）</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Layer 2 -->
+        <section class="stage-card">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot">02</span>
+              <div>
+                <h2>前端物理守護 ＋ 雙分流辨識引擎</h2>
+                <p class="stage-sub">透過架構分流避免「加了子音裁切卻傷到純單音 Blind95」的 1+1&lt;2 陷阱</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-group">
+            <div class="sub-group-title">共用前處理（所有錄音皆先通過）</div>
+            <div class="card-grid grid-3">
+              <button type="button" class="node-btn" data-node="trim_f0" data-tags="active">
+                <div class="node-top"><span class="badge badge-core">Signal</span><span class="node-stat">≤0.09%</span></div>
+                <div class="node-name">去靜音 ＋ 抗 4×F0 基頻</div>
+                <div class="node-mini">消除男聲 F1 誤鎖 C#5 假高音警告</div>
+                <span class="node-cue">詳情 ›</span>
+              </button>
+
+              <button type="button" class="node-btn" data-node="harmonic_guard" data-tags="active">
+                <div class="node-top"><span class="badge badge-core">Guard</span><span class="node-stat">6/6 攔截</span></div>
+                <div class="node-name">16-D PCA ＋ 純音諧波守衛</div>
+                <div class="node-mini">真人誤報 0.029%；警告音一律 0 投票</div>
+                <span class="node-cue">詳情 ›</span>
+              </button>
+
+              <button type="button" class="node-btn" data-node="seg_b1_a1" data-tags="active">
+                <div class="node-top"><span class="badge badge-core">Multi-Note</span><span class="node-stat">F1 86.4%</span></div>
+                <div class="node-name">B1 抗顫音切音 ＋ A1 漂移</div>
+                <div class="node-mini">連音黏連 1.01%；長音旁路查首尾換音</div>
+                <span class="node-cue">詳情 ›</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fork-bar" aria-hidden="true">
+            <span class="fork-pill fork-a">↙ 分流 A：純單音（Tab 1–3）</span>
+            <span class="fork-pill fork-b">↘ 分流 B：多音沙盒 ＆ /solo</span>
+          </div>
+
+          <div class="lanes-grid">
+            <div class="lane lane-a">
+              <div class="lane-title">分流 A · 純單音主幹 ＋ 兩階段 M1 配對精修</div>
+              <button type="button" class="node-btn" data-node="trunk_v33" data-tags="active">
+                <div class="node-top"><span class="badge badge-ok">已上線 M1 精修</span><span class="node-stat">B95 81/95 · 長音 +1.5pp</span></div>
+                <div class="node-name">五母音主幹 ＋ 邊界配對邏輯頭（M1）</div>
+                <div class="node-mini">不裁切母音核；16k 淨增 +80 音、iPhone 15/15、長音 +1.51pp</div>
+                <span class="node-cue">詳情 ›</span>
+              </button>
+            </div>
+
+            <div class="lane lane-b">
+              <div class="lane-title">分流 B · 二階子音保護 ＋ 十母音雙探針</div>
+              <div class="card-grid grid-2">
+                <button type="button" class="node-btn" data-node="two_tier_cons" data-tags="active candidate critical">
+                  <div class="node-top"><span class="badge badge-info">Option 1</span><span class="node-stat">F1 90.96%</span></div>
+                  <div class="node-name">對比門控 ＋ 旁路 L6+L24 子音</div>
+                  <div class="node-mini">Moo 87.5%、MUM 尾鼻音 9/9；僅作診斷不改計分</div>
+                  <span class="node-cue">詳情 ›</span>
+                </button>
+
+                <button type="button" class="node-btn" data-node="probes_10v" data-tags="active candidate critical">
+                  <div class="node-top"><span class="badge badge-info">雙探針</span><span class="node-stat">Ann10 86.0%</span></div>
+                  <div class="node-name">WCCN 十母音軸 ＋ 共軛 Voronoi</div>
+                  <div class="node-mini">防 n=3 死記與 Cat/Foot 坍塌（93.25%）</div>
+                  <span class="node-cue">詳情 ›</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">進入受控教學決策與防死記跨日驗證</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Layer 3 -->
+        <section class="stage-card">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot">03</span>
+              <div>
+                <h2>Layer 3 互動教練、/solo 跨日校準與自動稽核</h2>
+                <p class="stage-sub">Layer 3 才對照題目；所有校準預設 deployment=false 不自動覆寫</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-3">
+            <button type="button" class="node-btn" data-node="layer3_coach" data-tags="active">
+              <div class="node-top"><span class="badge badge-core">Layer 3</span><span class="node-stat">最多 3 輪</span></div>
+              <div class="node-name">AI 老師狀態機 ＋ 人工佇列</div>
+              <div class="node-mini">延伸音拓撲雙錨點防冒充；滿 3 輪未決送人工</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-critical" data-node="focused_solo" data-tags="active candidate critical">
+              <div class="node-top"><span class="badge badge-crit">核心校準</span><span class="node-stat">Day 1 ↔ Day 2</span></div>
+              <div class="node-name">輕量兩日雙折跨日校準引擎</div>
+              <div class="node-mini">108 音位固定分母；線性 WCCN vs 共軛 Voronoi 並列</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="audit_skill" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">品質守門</span><span class="node-stat">110 封存・零洩漏</span></div>
+              <div class="node-name">vowel-research-audit 稽核</div>
+              <div class="node-mini">SHA-256 封存、SQLite 唯讀與 AST 零硬編碼</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="connector" aria-hidden="true">
+          <span class="conn-line"></span>
+          <span class="conn-label">單一網頁原始碼（Port 8829）：Mac 瀏覽器與 iOS TestFlight App 第二分頁即時共用</span>
+          <span class="conn-arrow">▼</span>
+        </div>
+
+        <!-- Layer 4 -->
+        <section class="stage-card">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot">04</span>
+              <div>
+                <h2>8829 統一工作站六大入口（Mac 網頁 ＋ iOS TestFlight 共用）</h2>
+                <p class="stage-sub">每次更新 8829 網頁，電腦瀏覽器與 iPhone TestFlight（每日練唱＋母音工作站）立即同步；本架構圖免 VPN 隨時可查</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-3">
+            <button type="button" class="node-btn is-focus" data-node="tab_appraiser" data-tags="active critical">
+              <div class="node-top"><span class="badge badge-ok">v2 已上線 · /appraiser</span></div>
+              <div class="node-name">🔬 即時母音鑑定器 ＋ 單鍵取樣標記</div>
+              <div class="node-mini">隨時聽音或按一下錄／停、收音破音診斷、全母音點選與備註</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="tab1" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">單音快測</span></div>
+              <div class="node-name">🎙 即時單音辨識</div>
+              <div class="node-mini">走分流 A 測五母音與三模型對照</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-critical" data-node="ui_solo" data-tags="active critical">
+              <div class="node-top"><span class="badge badge-crit">/solo 下一步</span></div>
+              <div class="node-name">🎯 兩日延伸＋M 校準</div>
+              <div class="node-mini">每天 6 分鐘解鎖 P0 持續長音延伸母音</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="tab5" data-tags="active candidate">
+              <div class="node-top"><span class="badge badge-info">AI 老師沙盒</span></div>
+              <div class="node-name">🎯 AI 老師三輪沙盒</div>
+              <div class="node-mini">走分流 B ＋ 旁路子音診斷與原地標記</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="tab4" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">練習庫盲聽</span></div>
+              <div class="node-name">🎧 語料與整段盲聽</div>
+              <div class="node-mini">Batch 01/02 ＋ Drill 軌跡封存檢視</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+
+            <button type="button" class="node-btn" data-node="tab23" data-tags="active">
+              <div class="node-top"><span class="badge badge-ok">新歌手驗證</span></div>
+              <div class="node-name">📋 跨日收音與匿名盲聽</div>
+              <div class="node-mini">封存預測後匿名揭曉（3–5 位陌生歌手）</div>
+              <span class="node-cue">詳情 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Layer 5: Ruled Out -->
+        <section class="stage-card stage-dead">
+          <div class="stage-head">
+            <div class="stage-title-wrap">
+              <span class="step-dot dot-ban">✕</span>
+              <div>
+                <h2>已實證淘汰方向（防走回頭路）</h2>
+                <p class="stage-sub">皆有預註冊封存實證；點擊查看為何淘汰</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-grid grid-2">
+            <button type="button" class="node-btn is-excluded" data-node="dead_backbones" data-tags="ruled_out">
+              <div class="node-top"><span class="badge badge-ban">已淘汰</span><span class="node-stat">L8–L24 / ContentVec / 融合</span></div>
+              <div class="node-name">IPA 中深層 (L8–L24) / ContentVec / HuBERT 融合</div>
+              <span class="node-cue">查看證據 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-excluded" data-node="dead_norm" data-tags="ruled_out">
+              <div class="node-top"><span class="badge badge-ban">已淘汰</span><span class="node-stat">100/100 退步</span></div>
+              <div class="node-name">5 音未標記跨歌手正規化（Speaker Norm）</div>
+              <span class="node-cue">查看證據 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-excluded" data-node="dead_belt_nap" data-tags="ruled_out">
+              <div class="node-top"><span class="badge badge-ban">已淘汰</span><span class="node-stat">Blind95 81→71</span></div>
+              <div class="node-name">混訓 Belt ／ 口語投影（NAP）造延伸音</div>
+              <span class="node-cue">查看證據 ›</span>
+            </button>
+
+            <button type="button" class="node-btn is-excluded" data-node="dead_cuts_rbf" data-tags="ruled_out">
+              <div class="node-top"><span class="badge badge-ban">已淘汰</span><span class="node-stat">+10/1639 · -6.3pp</span></div>
+              <div class="node-name">高音換 RBF ／ 60ms 切音 ／ 0.5s 換主向量</div>
+              <span class="node-cue">查看證據 ›</span>
+            </button>
+          </div>
+        </section>
+
+        <footer class="arch-footer">
+          <span>純靜態唯讀架構圖 · 0 個人錄音 · 0 資料庫 · 每次迭代自動更新於同一網址</span>
+        </footer>
+      </main>
+
+      <!-- Backdrop for mobile bottom sheet -->
+      <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+      <!-- Zero-Scroll Detail Drawer: Bottom Sheet on Mobile, Sticky Side Panel on Desktop -->
+      <aside class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="false" aria-labelledby="insp-title">
+        <div class="drawer-grabber" aria-hidden="true"></div>
+        <div class="drawer-head">
+          <div class="drawer-head-left">
+            <span class="badge" id="insp-badge">節點狀態</span>
+            <span class="drawer-pos" id="insp-pos">1 / 22</span>
+          </div>
+          <div class="drawer-head-actions">
+            <button type="button" class="step-btn" id="prevNodeBtn" aria-label="上一個節點">← 上一個</button>
+            <button type="button" class="step-btn" id="nextNodeBtn" aria-label="下一個節點">下一個 →</button>
+            <button type="button" class="close-btn" id="closeDrawerBtn" aria-label="關閉詳情">✕</button>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <h2 class="drawer-title" id="insp-title">點擊左側任一元件查看詳情</h2>
+          <p class="drawer-desc" id="insp-desc"></p>
+          <div class="drawer-blocks">
+            <div class="insp-box">
+              <span class="insp-label">📌 如何使用與整合位置</span>
+              <div class="insp-val" id="insp-usage"></div>
+            </div>
+            <div class="insp-box">
+              <span class="insp-label">📊 中立實測數據（完整分母・含限制）</span>
+              <div class="insp-val" id="insp-metric"></div>
+            </div>
+            <div class="insp-box">
+              <span class="insp-label">🛡 商用產權・反硬編碼・防死記</span>
+              <div class="insp-val" id="insp-ip"></div>
+            </div>
+            <div class="insp-box">
+              <span class="insp-label">📁 程式／檔案位置</span>
+              <div class="insp-val mono" id="insp-path"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="./architecture.js"></script>
+</body>
+</html>
